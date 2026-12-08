@@ -83,8 +83,10 @@
     if (!ex.length) $('exclBanner').innerHTML = '';
     else {
       const list = ex.slice(0, 8).map(i => i + 2).join(', ') + (ex.length > 8 ? '…' : '');
-      $('exclBanner').innerHTML = `<span>Đang loại <b>${ex.length} dòng</b> khỏi phân tích (dòng Excel ${list}). Mọi độ đo tính trên ${state.rows.length - ex.length} dòng còn lại.</span>` +
-        `<span class="row gap"><button class="btn sm" data-m="rows">Xem danh sách</button><button class="btn sm" data-act="restoreAll">Khôi phục tất cả</button></span>`;
+      $('exclBanner').innerHTML = `<span>Đang loại <b>${ex.length} dòng</b> (dòng Excel ${list}). Còn <b>${state.rows.length - ex.length} dòng</b> dữ liệu.</span>` +
+        `<span class="row gap"><button class="btn sm" data-m="rows">Xem danh sách</button><button class="btn sm" data-act="restoreAll">Khôi phục tất cả</button>` +
+        `<button class="btn sm" data-act="exportData" data-format="csv">Tải dữ liệu CSV</button>` +
+        `<button class="btn sm" data-act="exportData" data-format="xlsx">Tải dữ liệu Excel</button></span>`;
     }
     P.markSteps();
   };

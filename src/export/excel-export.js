@@ -1,5 +1,6 @@
 /*
- * export/excel-export.js — Xuất toàn bộ kết quả ra file Excel có tô màu:
+ * export/excel-export.js — Xuất dữ liệu và kết quả phân tích.
+ * File kết quả Excel có tô màu:
  *   ô không đạt: nền đỏ, chữ đỏ đậm; ô cần xem lại: nền vàng.
  * Dùng export/xlsx-writer.js (không cần Internet).
  */
@@ -7,6 +8,35 @@
   'use strict';
   const { toast, download } = P.util;
   const state = P.state;
+  const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  function csvField(value) {
+    const text = String(value ?? '');
+    return /[",;\t|\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  P.exportFilteredData = function (format) {
+    if (!state.excluded.size) return;
+    const rows = P.includedIdx().map(i => state.rows[i]);
+    if (!rows.length) {
+      toast('Không còn dòng dữ liệu để tải.', true);
+      return;
+    }
+    const stem = state.fileName.replace(/\.[^.]+$/, '') || 'du_lieu';
+    const name = `${stem}_da_loc.${format}`;
+    let blob;
+    if (format === 'csv') {
+      const lines = [state.headers, ...rows].map(row => row.map(csvField).join(','));
+      blob = new Blob(['\uFEFF', lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    } else {
+      const header = state.headers.map(v => ({ v, s: 'header' }));
+      const data = rows.map(row => row.map(v => ({ v, s: 'text' })));
+      const bytes = P.xlsx.build([{ name: 'Dữ liệu đã lọc', rows: [header, ...data] }]);
+      blob = new Blob([bytes], { type: XLSX_TYPE });
+    }
+    download(blob, name);
+    toast(`Đã xuất ${rows.length} dòng vào ${name}`);
+  };
 
   const NUM_STYLE = { good: 'numGood', warn: 'numWarn', bad: 'numBad', diag: 'numDiag' };
   const TXT_STYLE = { good: 'textGood', warn: 'textWarn', bad: 'textBad' };
@@ -75,7 +105,7 @@
       sheets.push({ name: 'Dòng đã loại', cols: [12, 12, 70], rows });
     }
     const bytes = P.xlsx.build(sheets);
-    download(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'ket_qua_phan_tich.xlsx');
+    download(new Blob([bytes], { type: XLSX_TYPE }), 'ket_qua_phan_tich.xlsx');
     toast('Đã xuất ket_qua_phan_tich.xlsx (ô không đạt được tô đỏ)');
   };
 })(window.PTSL);

@@ -5,9 +5,16 @@
   'use strict';
   P.parseCSV = function (text) {
     text = text.replace(/^﻿/, '');
-    const first = text.split(/\r?\n/, 1)[0] || '';
-    const counts = [',', ';', '\t', '|'].map(d => [d, first.split(d).length - 1]).sort((a, b) => b[1] - a[1]);
-    const delim = counts[0][1] > 0 ? counts[0][0] : ',';
+    // Dò dấu phân cách ở dòng tiêu đề, bỏ qua ký tự trong ô có ngoặc kép.
+    const counts = { ',': 0, ';': 0, '\t': 0, '|': 0 };
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\r' || c === '\n') break;
+      if (c in counts) counts[c]++;
+    }
+    const delim = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
     const rows = []; let row = [], field = '', q = false;
     for (let i = 0; i < text.length; i++) {
       const c = text[i];

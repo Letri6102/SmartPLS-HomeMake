@@ -146,7 +146,10 @@
 
   function setExcluded(next, msg) {
     state.excluded = next;
-    if (!P.compute()) return;
+    if (!P.compute()) {
+      P.renderMeasureBar();
+      return;
+    }
     P.showTab('rows');
     if (!state.scanning) P.startScan();
     toast(msg);
@@ -154,6 +157,7 @@
 
   P.rowsAction = function (el) {
     const act = el.dataset.act;
+    if (act === 'exportData') { P.exportFilteredData(el.dataset.format); return; }
     if (act === 'pick') {
       const i = +el.dataset.i;
       el.checked ? state.selected.add(i) : state.selected.delete(i);

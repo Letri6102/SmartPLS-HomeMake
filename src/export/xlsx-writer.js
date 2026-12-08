@@ -5,7 +5,7 @@
  *
  * build(sheets) -> Uint8Array
  *   sheets: [{ name, cols: [độ rộng ký tự], rows: [[ ô ]] , merges: ['A1:F1'] }]
- *   ô: số | chuỗi | { v, s }   với s là tên kiểu bên dưới
+ *   ô: số | chuỗi | boolean | { v, s }   với s là tên kiểu bên dưới
  */
 (function (global) {
   'use strict';
@@ -64,6 +64,7 @@
 </styleSheet>`;
 
   const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+    .replace(/\r/g, '&#13;')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
 
@@ -83,6 +84,8 @@
         if (typeof o.v === 'number' && Number.isFinite(o.v)) {
           const st = o.s || (Number.isInteger(o.v) ? 'int' : 'num');
           cells += `<c r="${ref}" s="${SID[st] || 0}"><v>${o.v}</v></c>`;
+        } else if (typeof o.v === 'boolean') {
+          cells += `<c r="${ref}" t="b" s="${SID[o.s || 'text'] || 0}"><v>${o.v ? 1 : 0}</v></c>`;
         } else {
           cells += `<c r="${ref}" t="inlineStr" s="${SID[o.s || 'text'] || 0}"><is><t xml:space="preserve">${xmlEsc(o.v)}</t></is></c>`;
         }
