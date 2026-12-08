@@ -9,3 +9,6 @@
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Cấu hình Claude Code trên máy (máy chủ xem thử)
+/.claude/
